@@ -46,7 +46,7 @@ window.onload = () => {
   }
 
   // Activación por zona
-  fetch('cuerpo_espacio.json')
+  fetch('cuerpo_espacio.geojson')
     .then(res => res.json())
     .then(zonas => {
       navigator.geolocation.getCurrentPosition(pos => {
