@@ -6,7 +6,8 @@ window.onload = () => {
     renderer.setSize(window.innerWidth, window.innerHeight);
     document.body.appendChild(renderer.domElement);
 
-    const loader = new THREE.OBJLoader();
+    const OBJLoader = THREE.OBJLoader;
+    const loader = new OBJLoader();
     loader.load('cuerpo_espacio.obj', obj => {
       // Escalar y centrar la nube en un espacio de 20x20
       obj.scale.set(0.1, 0.1, 0.1); // Ajustá según tamaño original
