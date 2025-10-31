@@ -1,3 +1,7 @@
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.module.js';
+import { OBJLoader } from 'https://cdn.jsdelivr.net/npm/three@0.149.0/examples/jsm/loaders/OBJLoader.js';
+import * as turf from 'https://cdn.jsdelivr.net/npm/@turf/turf@6/+esm';
+
 window.onload = () => {
   function activarNube() {
     const scene = new THREE.Scene();
@@ -6,17 +10,14 @@ window.onload = () => {
     renderer.setSize(window.innerWidth, window.innerHeight);
     document.body.appendChild(renderer.domElement);
 
-    const OBJLoader = THREE.OBJLoader;
     const loader = new OBJLoader();
     loader.load('cuerpo_espacio.obj', obj => {
-      // Escalar y centrar la nube en un espacio de 20x20
-      obj.scale.set(0.1, 0.1, 0.1); // Ajustá según tamaño original
+      obj.scale.set(0.1, 0.1, 0.1);
       obj.position.set(0, 0, 0);
       scene.add(obj);
 
       camera.position.z = 30;
 
-      // Simular desplazamiento por velocidad del cuerpo
       let prevX = window.innerWidth / 2;
       let prevY = window.innerHeight / 2;
 
@@ -46,7 +47,6 @@ window.onload = () => {
     });
   }
 
-  // Activación por zona
   fetch('cuerpo_espacio.geojson')
     .then(res => res.json())
     .then(zonas => {
