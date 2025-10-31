@@ -1,0 +1,68 @@
+function activarNube() {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+  const renderer = new THREE.WebGLRenderer({ alpha: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.body.appendChild(renderer.domElement);
+
+  const loader = new THREE.OBJLoader();
+  loader.load('cuerpo_espacio.obj', obj => {
+    // Escalar y centrar la nube en un espacio de 20x20
+    obj.scale.set(0.1, 0.1, 0.1); // Ajustá según tamaño original
+    obj.position.set(0, 0, 0);
+    scene.add(obj);
+
+    camera.position.z = 30;
+
+    // Simular desplazamiento por velocidad del cuerpo
+    let prevX = window.innerWidth / 2;
+    let prevY = window.innerHeight / 2;
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const velocidad = Math.sqrt(
+        Math.pow(window.innerWidth / 2 - prevX, 2) +
+        Math.pow(window.innerHeight / 2 - prevY, 2)
+      );
+
+      obj.children.forEach(p => {
+        if (p instanceof THREE.Points || p instanceof THREE.Mesh) {
+          p.position.x += (Math.random() - 0.5) * velocidad * 0.001;
+          p.position.y += (Math.random() - 0.5) * velocidad * 0.001;
+          p.position.z += (Math.random() - 0.5) * velocidad * 0.001;
+        }
+      });
+
+      prevX = window.innerWidth / 2;
+      prevY = window.innerHeight / 2;
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  });
+}
+
+// Activación por zona
+fetch('cuerpo_espacio.json')
+  .then(res => res.json())
+  .then(zonas => {
+    navigator.geolocation.getCurrentPosition(pos => {
+      const punto = turf.point([pos.coords.longitude, pos.coords.latitude]);
+
+      let dentro = false;
+      for (let feature of zonas.features) {
+        if (turf.booleanPointInPolygon(punto, feature)) {
+          dentro = true;
+          break;
+        }
+      }
+
+      if (dentro) {
+        activarNube();
+      } else {
+        document.body.innerHTML = "<p style='font-family:Cutive Mono; color:#999; text-align:center; margin-top:40vh;'>Estás fuera del campo vibrante.</p>";
+      }
+    });
+  });
