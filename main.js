@@ -8,43 +8,52 @@ window.onload = () => {
     const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
     const renderer = new THREE.WebGLRenderer({ alpha: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0xeeeeee, 1); // fondo gris para verificar canvas
     document.body.appendChild(renderer.domElement);
 
     const loader = new OBJLoader();
-    loader.load('cuerpo_espacio.obj', obj => {
-      obj.scale.set(0.1, 0.1, 0.1);
-      obj.position.set(0, 0, 0);
-      scene.add(obj);
+    loader.load(
+      'cuerpo_espacio.obj',
+      obj => {
+        console.log("✅ OBJ cargado correctamente");
+        obj.scale.set(0.1, 0.1, 0.1);
+        obj.position.set(0, 0, 0);
+        scene.add(obj);
 
-      camera.position.z = 30;
+        camera.position.z = 30;
 
-      let prevX = window.innerWidth / 2;
-      let prevY = window.innerHeight / 2;
+        let prevX = window.innerWidth / 2;
+        let prevY = window.innerHeight / 2;
 
-      function animate() {
-        requestAnimationFrame(animate);
+        function animate() {
+          requestAnimationFrame(animate);
 
-        const velocidad = Math.sqrt(
-          Math.pow(window.innerWidth / 2 - prevX, 2) +
-          Math.pow(window.innerHeight / 2 - prevY, 2)
-        );
+          const velocidad = Math.sqrt(
+            Math.pow(window.innerWidth / 2 - prevX, 2) +
+            Math.pow(window.innerHeight / 2 - prevY, 2)
+          );
 
-        obj.children.forEach(p => {
-          if (p instanceof THREE.Points || p instanceof THREE.Mesh) {
-            p.position.x += (Math.random() - 0.5) * velocidad * 0.001;
-            p.position.y += (Math.random() - 0.5) * velocidad * 0.001;
-            p.position.z += (Math.random() - 0.5) * velocidad * 0.001;
-          }
-        });
+          obj.children.forEach(p => {
+            if (p instanceof THREE.Points || p instanceof THREE.Mesh) {
+              p.position.x += (Math.random() - 0.5) * velocidad * 0.001;
+              p.position.y += (Math.random() - 0.5) * velocidad * 0.001;
+              p.position.z += (Math.random() - 0.5) * velocidad * 0.001;
+            }
+          });
 
-        prevX = window.innerWidth / 2;
-        prevY = window.innerHeight / 2;
+          prevX = window.innerWidth / 2;
+          prevY = window.innerHeight / 2;
 
-        renderer.render(scene, camera);
+          renderer.render(scene, camera);
+        }
+
+        animate();
+      },
+      undefined,
+      error => {
+        console.error("❌ Error al cargar el OBJ:", error);
       }
-
-      animate();
-    });
+    );
   }
 
   fetch('cuerpo_espacio.geojson')
@@ -62,11 +71,14 @@ window.onload = () => {
         }
 
         if (dentro) {
+          console.log("✅ Estás dentro del campo vibrante");
           activarNube();
         } else {
+          console.log("⚠️ Estás fuera del campo vibrante");
           document.body.innerHTML = "<p style='font-family:Cutive Mono; color:#999; text-align:center; margin-top:40vh;'>Estás fuera del campo vibrante.</p>";
         }
       }, err => {
+        console.error("❌ Error de geolocalización:", err);
         document.body.innerHTML = "<p style='font-family:Cutive Mono; color:#999; text-align:center; margin-top:40vh;'>No se pudo acceder a tu ubicación.</p>";
       });
     });
